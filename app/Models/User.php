@@ -14,7 +14,7 @@ use Illuminate\Notifications\Notifiable;
 /**
  * MODEL layer: a BrandBondhu account, its role and its permissions.
  */
-#[Fillable(['name', 'email', 'phone', 'password', 'role', 'is_active'])]
+#[Fillable(['name', 'email', 'phone', 'password', 'role', 'locale', 'is_active'])]
 #[Hidden(['password', 'remember_token', 'otp_code'])]
 class User extends Authenticatable
 {
@@ -22,8 +22,11 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     public const ROLE_SELLER = 'seller';
+
     public const ROLE_COLLABORATOR = 'collaborator';
+
     public const ROLE_DESIGNER = 'designer';
+
     public const ROLE_ADMIN = 'admin';
 
     public const ROLES = [self::ROLE_SELLER, self::ROLE_COLLABORATOR, self::ROLE_DESIGNER, self::ROLE_ADMIN];
@@ -31,6 +34,7 @@ class User extends Authenticatable
     /** Same defaults as the database columns, so a new model is correct before it is reloaded. */
     protected $attributes = [
         'role' => self::ROLE_SELLER,
+        'locale' => 'en',
         'is_active' => true,
         'ai_credits' => 0,
         'otp_attempts' => 0,
@@ -156,6 +160,71 @@ class User extends Authenticatable
     public function posts(): HasMany
     {
         return $this->hasMany(Post::class, 'seller_id');
+    }
+
+    public function hashtagTemplates(): HasMany
+    {
+        return $this->hasMany(HashtagTemplate::class, 'seller_id');
+    }
+
+    public function bannerTemplates(): HasMany
+    {
+        return $this->hasMany(BannerTemplate::class, 'seller_id');
+    }
+
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class, 'seller_id');
+    }
+
+    public function customers(): HasMany
+    {
+        return $this->hasMany(Customer::class, 'seller_id');
+    }
+
+    public function coupons(): HasMany
+    {
+        return $this->hasMany(Coupon::class, 'seller_id');
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'seller_id');
+    }
+
+    public function socialComments(): HasMany
+    {
+        return $this->hasMany(SocialComment::class, 'seller_id');
+    }
+
+    public function competitors(): HasMany
+    {
+        return $this->hasMany(Competitor::class, 'seller_id');
+    }
+
+    public function postEngagements(): HasMany
+    {
+        return $this->hasMany(PostEngagement::class, 'seller_id');
+    }
+
+    public function postedJobs(): HasMany
+    {
+        return $this->hasMany(MarketplaceJob::class, 'seller_id');
+    }
+
+    public function assignedJobs(): HasMany
+    {
+        return $this->hasMany(MarketplaceJob::class, 'designer_id');
+    }
+
+    public function receivedReviews(): HasMany
+    {
+        return $this->hasMany(DesignerReview::class, 'designer_id');
+    }
+
+    public function supportTickets(): HasMany
+    {
+        return $this->hasMany(SupportTicket::class);
     }
 
     public function auditLogs(): HasMany

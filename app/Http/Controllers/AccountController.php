@@ -30,9 +30,14 @@ class AccountController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'phone' => ['nullable', 'regex:/^01[3-9]\d{8}$/'],
+            'locale' => ['nullable', Rule::in(['en', 'bn'])],
         ], [
             'phone.regex' => 'Enter an 11-digit Bangladeshi mobile number, for example 01712345678.',
         ]);
+
+        if (! empty($data['locale'])) {
+            $request->session()->put('locale', $data['locale']);
+        }
 
         $emailChanged = $data['email'] !== $user->email;
         $user->fill($data);

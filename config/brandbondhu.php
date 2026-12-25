@@ -24,13 +24,19 @@ return [
         'brand_kit' => 'Brand identity kits',
         'style_guide' => 'Brand style guide',
         'content' => 'Content manager',
+        'seo' => 'Hashtags & SEO generator',
+        'banners' => 'Banner & template editor',
+        'products' => 'Product catalog',
+        'orders' => 'Orders, customers & coupons',
+        'analytics' => 'Analytics & best times',
+        'marketplace' => 'Designer marketplace',
     ],
 
     // Feature 2: what each role can do. Collaborators get only what their seller grants.
     'role_permissions' => [
-        'seller' => ['shop', 'brand_kit', 'style_guide', 'content', 'team', 'billing'],
+        'seller' => ['shop', 'brand_kit', 'style_guide', 'content', 'seo', 'banners', 'products', 'orders', 'analytics', 'marketplace', 'team', 'billing'],
         'collaborator' => [],
-        'designer' => ['portfolio'],
+        'designer' => ['portfolio', 'marketplace'],
         'admin' => ['admin'],
     ],
 
@@ -40,6 +46,12 @@ return [
         'brand_kit' => 'Brand identity kits',
         'style_guide' => 'Brand style guide',
         'content' => 'Content manager',
+        'seo' => 'Hashtags & SEO generator',
+        'banners' => 'Banner & template editor',
+        'products' => 'Product catalog',
+        'orders' => 'Orders, customers & coupons',
+        'analytics' => 'Analytics & best times',
+        'marketplace' => 'Designer marketplace',
         'team' => 'Team and audit log',
         'billing' => 'Plans, credits and payments',
         'portfolio' => 'Designer portfolio',
@@ -52,6 +64,9 @@ return [
         'brand_asset' => 1,
         'style_guide' => 3,
         'caption' => 1,
+        'seo' => 1,
+        'product_description' => 2,
+        'sentiment' => 1,
     ],
 
     // Feature 5: warn the seller when credits drop below this number.

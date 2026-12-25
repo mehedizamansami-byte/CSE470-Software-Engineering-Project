@@ -1,18 +1,18 @@
 @extends('layouts.app')
-@section('title', 'Dashboard')
+@section('title', __('ui.nav.dashboard'))
 
 @section('content')
 <div class="page-head">
     <div>
-        <h1>Hello, {{ $user->name }} 👋</h1>
-        <p class="sub">You are logged in as <span class="badge">{{ ucfirst($user->role) }}</span>
+        <h1>{{ __('ui.dashboard.hello', ['name' => $user->name]) }} 👋</h1>
+        <p class="sub">{{ __('ui.dashboard.logged_in_as') }} <span class="badge">{{ ucfirst($user->role) }}</span>
             @isset($owner)
                 @if ($owner->id !== $user->id) working in <strong>{{ $owner->shop?->name ?? $owner->name }}</strong>'s workspace @endif
             @endisset
         </p>
     </div>
     @can('brand_kit')
-        <a class="btn" href="{{ route('brand-kits.create') }}"><x-icon name="sparkles"/> New AI brand kit</a>
+        <a class="btn" href="{{ route('brand-kits.create') }}"><x-icon name="sparkles"/> {{ __('ui.dashboard.new_brand_kit') }}</a>
     @endcan
 </div>
 
@@ -20,22 +20,22 @@
     {{-- Seller and collaborator workspace --}}
     <div class="grid grid-4">
         <div class="card stat">
-            <span class="label">AI credits</span>
+            <span class="label">{{ __('ui.dashboard.ai_credits') }}</span>
             <span class="value">{{ $owner->ai_credits }}</span>
             <span class="hint">{{ $subscription->plan->name }} plan @if ($subscription->ends_at) · renews {{ $subscription->ends_at->format('d M') }} @endif</span>
         </div>
         <div class="card stat">
-            <span class="label">Brand kits</span>
+            <span class="label">{{ __('ui.dashboard.brand_kits') }}</span>
             <span class="value">{{ $stats['kits'] }}</span>
             <span class="hint">{{ $activeKit ? 'Active: '.$activeKit->name : 'No active kit yet' }}</span>
         </div>
         <div class="card stat">
-            <span class="label">Scheduled posts</span>
+            <span class="label">{{ __('ui.dashboard.scheduled_posts') }}</span>
             <span class="value">{{ $stats['scheduled'] }}</span>
             <span class="hint">{{ $stats['drafts'] }} draft(s)</span>
         </div>
         <div class="card stat">
-            <span class="label">Team members</span>
+            <span class="label">{{ __('ui.dashboard.team_members') }}</span>
             <span class="value">{{ $stats['team'] }}</span>
             <span class="hint">Collaborators with access</span>
         </div>
@@ -52,7 +52,7 @@
         <div class="stack">
             <div class="card">
                 <div class="card-head">
-                    <h2>Active brand kit</h2>
+                    <h2>{{ __('ui.dashboard.active_brand_kit') }}</h2>
                     @can('brand_kit') <a href="{{ route('brand-kits.index') }}">All kits</a> @endcan
                 </div>
                 @if ($activeKit)
@@ -89,7 +89,7 @@
 
             <div class="card">
                 <div class="card-head">
-                    <h2>Upcoming posts</h2>
+                    <h2>{{ __('ui.dashboard.upcoming_posts') }}</h2>
                     @can('content') <a href="{{ route('posts.create') }}">+ New post</a> @endcan
                 </div>
                 @forelse ($upcoming as $post)
@@ -111,7 +111,7 @@
         <div class="stack">
             @if ($user->id === $owner->id)
                 <div class="card">
-                    <h2>Getting started</h2>
+                    <h2>{{ __('ui.dashboard.getting_started') }}</h2>
                     <ul class="list">
                         <li><span>{{ $shop ? '✅' : '⬜' }} Set up your shop profile</span> <a href="{{ route('shop.edit') }}">Open</a></li>
                         <li><span>{{ $stats['kits'] ? '✅' : '⬜' }} Generate an AI brand kit</span> <a href="{{ route('brand-kits.create') }}">Open</a></li>
@@ -136,7 +136,7 @@
 
             <div class="card">
                 <div class="card-head">
-                    <h2>Recent activity</h2>
+                    <h2>{{ __('ui.dashboard.recent_activity') }}</h2>
                     @can('team') <a href="{{ route('team.audit') }}">Audit log</a> @endcan
                 </div>
                 <ul class="list">
@@ -176,9 +176,10 @@
     </div>
     <div class="card mt">
         <h2>Your designer workspace</h2>
-        <p class="muted">Keep your portfolio fresh. The marketplace (job posts, chat and reviews) arrives in a later sprint.</p>
+        <p class="muted">Keep your portfolio fresh, browse open design jobs, chat with sellers, and deliver work in the marketplace.</p>
         <div class="actions">
-            <a class="btn" href="{{ route('portfolio.edit') }}">Edit portfolio</a>
+            <a class="btn" href="{{ route('marketplace.jobs.index') }}">Open job board</a>
+            <a class="btn btn-secondary" href="{{ route('portfolio.edit') }}">Edit portfolio</a>
             @if ($profile) <a class="btn btn-secondary" href="{{ route('designers.show', $user) }}">View public profile</a> @endif
         </div>
     </div>
@@ -205,15 +206,21 @@
                     <li><span>{{ $u->name }} <span class="muted small">{{ $u->email }}</span></span><span class="badge">{{ ucfirst($u->role) }}</span></li>
                 @endforeach
             </ul>
-            <div class="actions"><a class="btn btn-secondary btn-sm" href="{{ route('admin.users') }}">Manage users</a> <a class="btn btn-secondary btn-sm" href="{{ route('admin.roles') }}">Roles &amp; permissions</a></div>
+            <div class="actions">
+                <a class="btn btn-sm" href="{{ route('admin.analytics') }}">Platform analytics</a>
+                <a class="btn btn-secondary btn-sm" href="{{ route('admin.users') }}">Manage users</a>
+                <a class="btn btn-secondary btn-sm" href="{{ route('admin.disputes') }}">Disputes</a>
+                <a class="btn btn-secondary btn-sm" href="{{ route('admin.tickets') }}">Support tickets</a>
+                <a class="btn btn-secondary btn-sm" href="{{ route('admin.plans') }}">Pricing tiers</a>
+            </div>
         </div>
     </div>
 @endisset
 
 <div class="card mt">
     <div class="card-head">
-        <h2>Latest notifications</h2>
-        <a href="{{ route('notifications.index') }}">See all</a>
+        <h2>{{ __('ui.dashboard.latest_notifications') }}</h2>
+        <a href="{{ route('notifications.index') }}">{{ __('ui.dashboard.see_all') }}</a>
     </div>
     <ul class="list">
         @forelse ($notifications as $n)

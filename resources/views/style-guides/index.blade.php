@@ -1,10 +1,10 @@
 @extends('layouts.app')
-@section('title', 'Style guides')
+@section('title', __('ui.pages.style_guides_title'))
 
 @section('content')
 <div class="page-head">
     <div>
-        <h1>Brand style guides</h1>
+        <h1>{{ __('ui.pages.style_guides_title') }}</h1>
         <p class="sub">A style guide turns a brand kit into clear rules for logos, colours, fonts, voice and social posts. Export it as a PDF for your designers and staff.</p>
     </div>
     <span class="badge badge-blue">Generating costs {{ $cost }} credits</span>

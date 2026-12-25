@@ -1,10 +1,10 @@
 @extends('layouts.app')
-@section('title', 'Team & collaborators')
+@section('title', __('ui.pages.team_title'))
 
 @section('content')
 <div class="page-head">
     <div>
-        <h1>Team and collaborators</h1>
+        <h1>{{ __('ui.pages.team_title') }}</h1>
         <p class="sub">Invite staff, choose what each person can use, and see everything they do in the audit log.</p>
     </div>
     <span class="badge badge-blue">{{ $plan->name }} plan: {{ $plan->team_limit === null ? 'unlimited members' : $plan->team_limit.' member(s)' }}</span>

@@ -230,6 +230,184 @@ class LocalAiEngine
     }
 
     // ---------------------------------------------------------------
+    // Feature 11: hashtag and SEO generator (English + Bangla)
+    // ---------------------------------------------------------------
+
+    public function hashtagsAndSeo(array $input): array
+    {
+        $topic = trim($input['topic'] ?? 'new collection');
+        $brand = trim($input['brand'] ?? '') ?: 'BrandBondhu Shop';
+        $industry = trim($input['industry'] ?? '') ?: 'Fashion & Clothing';
+        $platform = $input['platform'] ?? 'facebook';
+        $language = ($input['language'] ?? 'en') === 'bn' ? 'bn' : 'en';
+        $extraKeywords = collect(explode(',', (string) ($input['keywords'] ?? '')))
+            ->map(fn ($k) => trim($k))->filter()->take(5)->values()->all();
+
+        $tag = fn (string $text) => '#'.preg_replace('/[^\p{L}\p{M}\p{N}]/u', '', Str::title($text));
+
+        if ($language === 'bn') {
+            $hashtags = array_merge(
+                [$tag($brand), $tag($topic)],
+                array_map($tag, $extraKeywords),
+                ['#বাংলাদেশিশপ', '#অনলাইনশপিংবিডি', '#ঢাকাশপিং', '#দেশিব্র্যান্ড', '#ফেসবুকশপবিডি', '#হোমডেলিভারি', '#OnlineShoppingBD', '#BangladeshFashion']
+            );
+            $hashtags = collect($hashtags)->filter(fn ($t) => mb_strlen($t) > 2)->unique()->take(12)->values()->all();
+
+            $seoTitle = Str::limit("{$topic} | {$brand} — সেরা দামে অনলাইন শপিং বাংলাদেশ", 150, '');
+            $seoDescription = "{$brand}-এ সেরা মানের {$topic} এখন সাশ্রয়ী দামে। সারা বাংলাদেশে দ্রুত ক্যাশ অন হোম ডেলিভারি। আজই ইনবক্সে অর্ডার করুন!";
+            $seoKeywords = collect(array_merge(
+                [$topic, "{$topic} দাম বাংলাদেশ", "{$brand} {$topic}", 'অনলাইন শপিং ঢাকা', 'ক্যাশ অন ডেলিভারি বাংলাদেশ', $industry],
+                $extraKeywords,
+            ))->unique()->take(10)->values()->all();
+        } else {
+            $noun = $this->noun($industry);
+            $hashtags = array_merge(
+                $this->hashtags($topic, $brand, $industry),
+                array_map($tag, $extraKeywords),
+                [$tag($platform.' Shopping BD'), '#CashOnDeliveryBD', '#BDOnlineStore', '#DhakaStyle', '#MadeInBangladesh']
+            );
+            $hashtags = collect($hashtags)->filter(fn ($t) => mb_strlen($t) > 2)->unique()->take(12)->values()->all();
+
+            $seoTitle = Str::limit("{$topic} by {$brand} | Buy {$noun} Online in Bangladesh", 150, '');
+            $seoDescription = "Shop authentic {$topic} from {$brand}. Affordable {$noun} with fast nationwide home delivery across Dhaka and all of Bangladesh. Order now on ".ucfirst($platform).'!';
+            $seoKeywords = collect(array_merge(
+                [$topic, "{$topic} Bangladesh", "buy {$topic} Dhaka", "{$brand} {$noun}", "{$industry} online BD", 'cash on delivery Bangladesh'],
+                $extraKeywords,
+            ))->unique()->take(10)->values()->all();
+        }
+
+        return [
+            'hashtags' => $hashtags,
+            'seo_title' => $seoTitle,
+            'seo_description' => $seoDescription,
+            'seo_keywords' => $seoKeywords,
+        ];
+    }
+
+    // ---------------------------------------------------------------
+    // Feature 21: AI product description writer (keywords or photo)
+    // ---------------------------------------------------------------
+
+    public function productDescription(array $input): array
+    {
+        $rawKeywords = trim((string) ($input['keywords'] ?? ''));
+        $photoName = trim((string) ($input['photo_name'] ?? ''));
+        $category = trim((string) ($input['category'] ?? '')) ?: 'Clothing & Apparel';
+        $brand = trim((string) ($input['brand'] ?? '')) ?: 'our shop';
+        $price = isset($input['price']) && (int) $input['price'] > 0 ? (int) $input['price'] : null;
+        $tone = array_key_exists($input['tone'] ?? '', self::TONES) ? $input['tone'] : 'friendly';
+        $language = ($input['language'] ?? 'en') === 'bn' ? 'bn' : 'en';
+
+        // Derive a readable product phrase when generated from a photo alone.
+        $photoPhrase = $photoName !== ''
+            ? trim((string) preg_replace('/[-_]+/', ' ', pathinfo($photoName, PATHINFO_FILENAME)))
+            : '';
+
+        $subject = $rawKeywords !== '' ? $rawKeywords : ($photoPhrase !== '' ? Str::title($photoPhrase) : "Signature {$category}");
+        $terms = collect(preg_split('/[,|]+/u', $subject) ?: [])->map(fn ($t) => trim($t))->filter()->values();
+        $primary = $terms->first() ?: $subject;
+        $detailsList = $terms->slice(1)->values()->all();
+
+        if ($language === 'bn') {
+            $titleOptions = [
+                "{$primary} — {$brand} স্পেশাল কালেকশন",
+                "প্রিমিয়াম {$primary} ({$category})",
+                "{$primary} — আধুনিক ও আরামদায়ক ডিজাইন",
+            ];
+            $title = Arr::random($titleOptions);
+            $priceNote = $price ? ' মূল্য মাত্র '.number_format($price).' টাকা।' : '';
+            $extraNote = $detailsList ? ' বিশেষত্ব: '.implode(', ', $detailsList).'।' : '';
+            $photoNote = $photoName !== '' ? ' ছবির মতোই হুবহু নিখুঁত ফিনিশিং ও রঙের নিশ্চয়তা।' : '';
+
+            $description = "{$brand} নিয়ে এসেছে আপনার পছন্দের {$primary}।{$extraNote}{$photoNote} দৈনন্দিন ব্যবহার বা উৎসবের জন্য একদম মানানসই।{$priceNote} সারা বাংলাদেশে দ্রুত ক্যাশ অন ডেলিভারি সুবিধা রয়েছে।";
+
+            $highlights = array_values(array_filter([
+                "প্রিমিয়াম মানের {$primary} ({$category})",
+                $detailsList ? 'বৈশিষ্ট্য: '.implode(', ', $detailsList) : 'নিখুঁত ফিনিশিং ও দীর্ঘস্থায়ী কোয়ালিটি',
+                $photoName !== '' ? 'আসল ছবির সাথে ১০০% মিলের নিশ্চয়তা' : 'আধুনিক ও আরামদায়ক ডিজাইন',
+                'সারা বাংলাদেশে দ্রুত হোম ডেলিভারি ও ক্যাশ অন ডেলিভারি',
+                $price ? 'সাশ্রয়ী মূল্য: BDT '.number_format($price) : 'সহজ রিটার্ন ও এক্সচেঞ্জ সুবিধা',
+            ]));
+        } else {
+            $prefix = match ($tone) {
+                'professional' => 'Executive',
+                'urgent' => 'Limited Edition',
+                'festive' => 'Festive Special',
+                'funny' => 'Must-Have',
+                default => 'Handcrafted',
+            };
+            $title = Str::limit(Arr::random([
+                "{$prefix} {$primary} by {$brand}",
+                "{$primary} — {$category} Edition",
+                "{$primary} | {$brand} Signature Series",
+            ]), 140, '');
+
+            $priceNote = $price ? ' Available now at BDT '.number_format($price).'.' : '';
+            $extraNote = $detailsList ? ' Featuring '.implode(', ', $detailsList).'.' : '';
+            $photoNote = $photoName !== '' ? ' Styled exactly as pictured with true-to-photo colour and finishing.' : '';
+
+            $description = "Meet the {$primary} from {$brand}, curated for customers who love quality {$category}.{$extraNote}{$photoNote} Designed for comfort, durability, and everyday elegance across Bangladesh.{$priceNote} Fast cash-on-delivery available in Dhaka and nationwide.";
+
+            $highlights = array_values(array_filter([
+                "Authentic {$primary} curated under {$category}",
+                $detailsList ? 'Key details: '.implode(', ', $detailsList) : 'Carefully inspected material and clean finishing',
+                $photoName !== '' ? 'True-to-photo look and colour accuracy' : 'Comfortable for daily wear and gifting',
+                'Nationwide cash-on-delivery across Dhaka & all districts',
+                $price ? 'Honest pricing at BDT '.number_format($price) : 'Hassle-free customer support via Messenger & WhatsApp',
+            ]));
+        }
+
+        return [
+            'title' => $title,
+            'description' => $description,
+            'highlights' => array_slice($highlights, 0, 5),
+        ];
+    }
+
+    // ---------------------------------------------------------------
+    // Feature 15: comment sentiment analysis (English, Banglish & Bangla)
+    // ---------------------------------------------------------------
+
+    public function sentiment(string $text): array
+    {
+        $lower = mb_strtolower($text);
+
+        $positiveWords = [
+            'love', 'great', 'awesome', 'amazing', 'nice', 'good', 'best', 'fast', 'soft', 'beautiful', 'recommend', 'happy', 'excellent', 'perfect', 'super', 'quality',
+            'bhalo', 'valo', 'shundor', 'sundor', 'darun', 'oshadharon',
+            'দারুণ', 'সুন্দর', 'ভালো', 'ভাল', 'অসাধারণ', 'চমৎকার', 'পছন্দ', 'সেরা', 'দ্রুত',
+        ];
+        $negativeWords = [
+            'bad', 'poor', 'worst', 'late', 'delay', 'delayed', 'damaged', 'broken', 'fake', 'rude', 'wrong', 'refund', 'scam', 'disappointed', 'slow', 'terrible', 'overpriced',
+            'kharap', 'baje', 'noshto', 'deri',
+            'খারাপ', 'বাজে', 'দেরি', 'নষ্ট', 'ছেঁড়া', 'ভুল', 'হতাশ', 'দাম বেশি', 'ফেক',
+        ];
+
+        $pos = 0;
+        $neg = 0;
+
+        foreach ($positiveWords as $w) {
+            if (mb_strpos($lower, $w) !== false) {
+                $pos++;
+            }
+        }
+        foreach ($negativeWords as $w) {
+            if (mb_strpos($lower, $w) !== false) {
+                $neg++;
+            }
+        }
+
+        if ($pos > $neg) {
+            return ['sentiment' => 'positive', 'confidence' => min(96, 74 + $pos * 8)];
+        }
+        if ($neg > $pos) {
+            return ['sentiment' => 'negative', 'confidence' => min(96, 74 + $neg * 8)];
+        }
+
+        return ['sentiment' => 'neutral', 'confidence' => 72];
+    }
+
+    // ---------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------
 

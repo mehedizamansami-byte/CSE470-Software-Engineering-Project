@@ -50,10 +50,10 @@
     <div class="card">
         <h2>Role summary</h2>
         <ul class="list">
-            <li><span><strong>Seller</strong>: owns a shop workspace, buys plans and AI credits.</span></li>
-            <li><span><strong>Collaborator</strong>: staff invited by a seller, limited permissions.</span></li>
-            <li><span><strong>Designer</strong>: freelancer with a public portfolio.</span></li>
-            <li><span><strong>Admin</strong>: manages users and roles.</span></li>
+            <li><span><strong>Seller</strong>: owns a shop workspace, branding, catalog, orders, coupons, analytics, marketplace, plans and AI credits.</span></li>
+            <li><span><strong>Collaborator</strong>: staff invited by a seller, limited to seller-granted permissions.</span></li>
+            <li><span><strong>Designer</strong>: freelancer with a public portfolio who accepts jobs, chats, delivers work and receives reviews.</span></li>
+            <li><span><strong>Admin</strong>: moderates users, resolves disputes, manages FAQs/support tickets, edits plan pricing and views platform analytics.</span></li>
         </ul>
     </div>
 </div>

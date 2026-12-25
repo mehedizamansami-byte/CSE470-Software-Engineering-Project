@@ -1,10 +1,10 @@
 @extends('layouts.app')
-@section('title', 'Account settings')
+@section('title', __('ui.pages.account_title'))
 
 @section('content')
 <div class="page-head">
     <div>
-        <h1>Account settings</h1>
+        <h1>{{ __('ui.pages.account_title') }}</h1>
         <p class="sub">Manage your login details, password and account.</p>
     </div>
 </div>
@@ -26,6 +26,13 @@
             <div class="field">
                 <label for="phone">Mobile number</label>
                 <input id="phone" type="tel" name="phone" value="{{ old('phone', $user->phone) }}" placeholder="01712345678">
+            </div>
+            <div class="field">
+                <label for="locale">{{ __('ui.pages.preferred_language') }}</label>
+                <select id="locale" name="locale">
+                    <option value="en" @selected(old('locale', $user->locale ?? 'en') === 'en')>English</option>
+                    <option value="bn" @selected(old('locale', $user->locale ?? 'en') === 'bn')>বাংলা (Bangla)</option>
+                </select>
             </div>
             <div class="actions"><button class="btn" type="submit">Save details</button></div>
         </form>

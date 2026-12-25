@@ -1,11 +1,11 @@
 @extends('layouts.app')
-@section('title', 'Plans & credits')
+@section('title', __('ui.pages.billing_title'))
 
 @section('content')
 @php($plan = $subscription->plan)
 <div class="page-head">
     <div>
-        <h1>Plans and AI credits</h1>
+        <h1>{{ __('ui.pages.billing_title') }}</h1>
         <p class="sub">Every AI action uses credits from your wallet. Pay safely with bKash, Nagad or card (simulated, no real money).</p>
     </div>
     <a class="btn btn-secondary" href="{{ route('billing.transactions') }}"><x-icon name="receipt"/> Transactions</a>
@@ -42,6 +42,9 @@
             <li><span>Regenerate one kit asset</span><strong>{{ $costs['brand_asset'] }}</strong></li>
             <li><span>Generate a style guide</span><strong>{{ $costs['style_guide'] }}</strong></li>
             <li><span>Generate 3 captions + hashtags</span><strong>{{ $costs['caption'] }}</strong></li>
+            <li><span>Generate hashtags &amp; SEO copy</span><strong>{{ $costs['seo'] ?? 1 }}</strong></li>
+            <li><span>AI product description writer</span><strong>{{ $costs['product_description'] ?? 2 }}</strong></li>
+            <li><span>Sync comment sentiment analysis</span><strong>{{ $costs['sentiment'] ?? 1 }}</strong></li>
         </ul>
     </div>
 </div>

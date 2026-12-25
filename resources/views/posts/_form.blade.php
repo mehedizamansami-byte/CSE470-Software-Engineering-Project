@@ -67,8 +67,24 @@
         @else
             <p class="small muted">Tip: create a brand kit so captions match your brand name and voice.</p>
         @endif
-        <div class="field"><label for="ai_topic">What is the post about?</label><input id="ai_topic" type="text" name="ai_topic" value="{{ old('title', $post->title) }}" placeholder="New Eid panjabi collection"></div>
-        <div class="field"><label for="ai_details">Details <span class="muted">(price, offer, sizes)</span></label><input id="ai_details" type="text" name="ai_details" placeholder="Starting from 1,250 taka, free delivery in Dhaka"></div>
+        @if (isset($products) && $products->isNotEmpty())
+            <div class="field">
+                <label for="ai_product_pick">Pull from product catalog <span class="muted">(auto-fills prompt)</span></label>
+                <select id="ai_product_pick" data-product-pull>
+                    <option value="">-- Select a product (optional) --</option>
+                    @foreach ($products as $prod)
+                        <option value="{{ $prod->id }}"
+                            data-name="{{ $prod->name }}"
+                            data-details="{{ $prod->captionPromptDetails() }}"
+                            @selected(($selectedProduct?->id ?? null) === $prod->id)>
+                            {{ $prod->name }} (৳{{ number_format($prod->price) }})
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+        @endif
+        <div class="field"><label for="ai_topic">What is the post about?</label><input id="ai_topic" type="text" name="ai_topic" value="{{ old('title', $selectedProduct?->name ?? $post->title) }}" placeholder="New Eid panjabi collection"></div>
+        <div class="field"><label for="ai_details">Details <span class="muted">(price, offer, sizes)</span></label><input id="ai_details" type="text" name="ai_details" value="{{ $selectedProduct ? $selectedProduct->captionPromptDetails() : '' }}" placeholder="Starting from 1,250 taka, free delivery in Dhaka"></div>
         <div class="form-grid">
             <div class="field">
                 <label for="ai_tone">Tone</label>
@@ -76,7 +92,7 @@
             </div>
             <div class="field">
                 <label for="ai_language">Language</label>
-                <select id="ai_language" name="ai_language"><option value="en">English</option><option value="bn">বাংলা (Bangla)</option></select>
+                <select id="ai_language" name="ai_language"><option value="en" @selected(app()->getLocale() === 'en')>English</option><option value="bn" @selected(app()->getLocale() === 'bn')>বাংলা (Bangla)</option></select>
             </div>
         </div>
         <label class="check"><input type="checkbox" name="ai_emojis" value="1" checked> Use emojis</label>

@@ -1,10 +1,10 @@
 @extends('layouts.app')
-@section('title', 'Notifications')
+@section('title', __('ui.pages.notifications_title'))
 
 @section('content')
 <div class="page-head">
     <div>
-        <h1>Notification center</h1>
+        <h1>{{ __('ui.pages.notifications_title') }}</h1>
         <p class="sub">The bell checks for new notifications every 20 seconds. You have <strong>{{ $unreadCount }}</strong> unread.</p>
     </div>
     @if ($unreadCount)

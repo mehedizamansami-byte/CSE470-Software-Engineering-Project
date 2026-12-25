@@ -93,10 +93,14 @@ class PortfolioController extends Controller
 
         abort_unless($designer->hasRole(User::ROLE_DESIGNER) && $profile, 404);
 
+        $reviews = $designer->receivedReviews()->with('seller', 'job')->latest('id')->get();
+
         return view('profile.designer-show', [
             'designer' => $designer,
             'profile' => $profile,
             'items' => $profile->items()->get(),
+            'reviews' => $reviews,
+            'avgRating' => $reviews->count() ? round($reviews->avg('rating'), 1) : null,
         ]);
     }
 }

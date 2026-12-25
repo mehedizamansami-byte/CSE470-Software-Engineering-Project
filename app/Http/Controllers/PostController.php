@@ -8,6 +8,7 @@ use App\Services\Ai\LocalAiEngine;
 use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -43,11 +44,25 @@ class PostController extends Controller
 
     public function create(Request $request): View
     {
+        $scheduledAt = now()->addDay()->setTime(19, 0);
+
+        if ($prefill = $request->query('scheduled_at')) {
+            try {
+                $parsed = Carbon::parse($prefill);
+                if ($parsed->isFuture()) {
+                    $scheduledAt = $parsed;
+                }
+            } catch (\Throwable) {
+                // Ignore invalid query date and fall back to default.
+            }
+        }
+
         return view('posts.create', $this->formData($request, new Post([
             'platform' => 'facebook',
             'status' => Post::STATUS_SCHEDULED,
             'remind_before' => 30,
-            'scheduled_at' => now()->addDay()->setTime(19, 0),
+            'scheduled_at' => $scheduledAt,
+            'hashtags' => trim((string) $request->query('hashtags', '')) ?: null,
         ])));
     }
 
@@ -139,7 +154,7 @@ class PostController extends Controller
             'scheduled_at.after' => 'The scheduled time must be in the future.',
         ]);
 
-        $data['scheduled_at'] = filled($data['scheduled_at'] ?? null) ? \Illuminate\Support\Carbon::parse($data['scheduled_at']) : null;
+        $data['scheduled_at'] = filled($data['scheduled_at'] ?? null) ? Carbon::parse($data['scheduled_at']) : null;
         $data['remind_before'] = filled($data['remind_before'] ?? null) ? (int) $data['remind_before'] : null;
 
         if ($data['status'] === Post::STATUS_PUBLISHED && ! $post?->published_at) {
@@ -161,10 +176,16 @@ class PostController extends Controller
     {
         $owner = $this->owner($request);
         $kit = $owner->brandKits()->where('is_active', true)->first();
+        $products = $owner->products()->where('is_active', true)->orderBy('name')->get();
+        $selectedProduct = $request->query('product')
+            ? $products->firstWhere('id', (int) $request->query('product'))
+            : null;
 
         return [
             'post' => $post,
             'activeKit' => $kit,
+            'products' => $products,
+            'selectedProduct' => $selectedProduct,
             'tones' => LocalAiEngine::TONES,
             'captionCost' => config('brandbondhu.credit_costs.caption'),
             'credits' => $owner->ai_credits,

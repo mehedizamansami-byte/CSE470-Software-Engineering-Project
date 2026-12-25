@@ -1,10 +1,10 @@
 @extends('layouts.app')
-@section('title', 'Brand kits')
+@section('title', __('ui.pages.brand_kits_title'))
 
 @section('content')
 <div class="page-head">
     <div>
-        <h1>Brand identity kits</h1>
+        <h1>{{ __('ui.pages.brand_kits_title') }}</h1>
         <p class="sub">AI-generated logo, colours, fonts, tagline and brand voice. The active kit is used for captions and style guides.</p>
     </div>
     <a class="btn" href="{{ route('brand-kits.create') }}"><x-icon name="sparkles"/> Generate new kit</a>

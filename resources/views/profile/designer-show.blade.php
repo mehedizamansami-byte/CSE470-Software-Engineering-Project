@@ -15,11 +15,17 @@
                 @if ($profile->location) <span class="chip">📍 {{ $profile->location }}</span> @endif
                 @if ($profile->experience_years !== null) <span class="chip">{{ $profile->experience_years }} years experience</span> @endif
                 @if ($profile->starting_price) <span class="chip">From ৳{{ number_format($profile->starting_price) }}</span> @endif
+                @if (isset($avgRating) && $avgRating !== null) <span class="badge badge-amber">★ {{ number_format($avgRating, 1) }} ({{ $reviews->count() }})</span> @endif
             </div>
         </div>
-        @if ($profile->portfolio_url)
-            <a class="btn btn-secondary" href="{{ $profile->portfolio_url }}" target="_blank" rel="noopener">External portfolio</a>
-        @endif
+        <div class="row">
+            @if (auth()->user()->workspaceOwner() && auth()->user()->hasPermission('marketplace'))
+                <a class="btn" href="{{ route('marketplace.jobs.create', ['designer' => $designer->id]) }}">Hire / Post job</a>
+            @endif
+            @if ($profile->portfolio_url)
+                <a class="btn btn-secondary" href="{{ $profile->portfolio_url }}" target="_blank" rel="noopener">External portfolio</a>
+            @endif
+        </div>
     </div>
     @if ($profile->bio)
         <hr>
@@ -50,6 +56,27 @@
                 </div>
             @endforeach
         </div>
+    @endif
+</div>
+
+<div class="card mt">
+    <h2>Client reviews ({{ isset($reviews) ? $reviews->count() : 0 }})</h2>
+    @if (! isset($reviews) || $reviews->isEmpty())
+        <p class="muted">No marketplace reviews yet.</p>
+    @else
+        <ul class="list">
+            @foreach ($reviews as $rev)
+                <li>
+                    <div>
+                        <strong>{{ $rev->seller?->name ?? 'Client' }}</strong>
+                        <span class="badge badge-amber">★ {{ $rev->rating }}/5</span>
+                        @if ($rev->job) <span class="small muted">· {{ $rev->job->title }}</span> @endif
+                        @if ($rev->comment) <p class="small mt" style="margin-bottom:0">{{ $rev->comment }}</p> @endif
+                    </div>
+                    <span class="small muted nowrap">{{ $rev->created_at->format('d M Y') }}</span>
+                </li>
+            @endforeach
+        </ul>
     @endif
 </div>
 @endsection

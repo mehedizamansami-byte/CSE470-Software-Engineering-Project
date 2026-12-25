@@ -53,6 +53,24 @@ class AiService
         return $this->ask('captions', $input, fn () => $this->local->captions($input));
     }
 
+    /** @return array{hashtags: list<string>, seo_title: string, seo_description: string, seo_keywords: list<string>} */
+    public function hashtagsAndSeo(array $input): array
+    {
+        return $this->ask('seo', $input, fn () => $this->local->hashtagsAndSeo($input));
+    }
+
+    /** @return array{title: string, description: string, highlights: list<string>} */
+    public function productDescription(array $input): array
+    {
+        return $this->ask('product-description', $input, fn () => $this->local->productDescription($input));
+    }
+
+    /** @return array{sentiment: string, confidence: int} */
+    public function sentiment(string $text): array
+    {
+        return $this->ask('sentiment', ['text' => $text], fn () => $this->local->sentiment($text));
+    }
+
     /**
      * Ask the remote AI service, falling back to the local engine.
      * The local answer also defines the expected shape, so a partial remote answer is safe.

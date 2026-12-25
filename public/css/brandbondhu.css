@@ -103,7 +103,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .bullets{margin:0;padding-left:20px}
 .bullets li{margin:4px 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{display:inline-block;padding:4px 10px;border-radius:999px;background:#f2f4f7;font-size:12px;font-weight:500}
+.chip{display:inline-block;padding:4px 10px;border-radius:999px;background:#f2f4f7;font-size:12px;font-weight:500;white-space:nowrap}
 
 /* ---------- Buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border:1px solid transparent;border-radius:9px;background:var(--brand);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
@@ -145,8 +145,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-o
 input[type=color]{width:48px;height:40px;padding:2px;border:1px solid #d0d5dd;border-radius:8px;background:#fff;cursor:pointer}
 .help{font-size:12px;color:var(--muted);margin-top:5px}
 .error{color:var(--err);font-size:13px;margin-top:6px}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
 .form-grid .full{grid-column:1/-1}
+.form-grid>.field label,.grid>.field label{margin-top:0}
+.field+.form-grid,.form-grid+.field,.form-grid+.form-grid{margin-top:14px}
 .check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;font-weight:500}
 .check input{width:auto;margin:0}
 .checks{display:flex;flex-wrap:wrap;gap:4px 16px}
@@ -260,6 +262,44 @@ tr:last-child td{border-bottom:0}
 
 /* Permission matrix */
 .yes{color:var(--ok);font-weight:700}.no{color:#98a2b3}
+
+/* ---------- SEO & Banners (Features 11 & 12) ---------- */
+.seo-template-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fafbff}
+.seo-template-card+.seo-template-card{margin-top:12px}
+.seo-result-box{border:1px solid var(--line);border-radius:12px;padding:14px;background:#f8f9ff}
+.banner-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.banner-thumb{min-height:175px;padding:18px;display:flex;flex-direction:column;justify-content:center;gap:8px;position:relative;overflow:hidden}
+.banner-thumb .banner-hl{font-size:18px;font-weight:800;line-height:1.2}
+.banner-thumb .banner-sub{font-size:12px;opacity:.92}
+.banner-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;width:fit-content}
+.banner-cta{display:inline-block;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;width:fit-content;margin-top:4px}
+.banner-meta{padding:12px 14px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.banner-stage{background:#eef0f7;border:1px dashed #cbd2e6;border-radius:12px;padding:16px;display:flex;justify-content:center;align-items:center}
+.banner-preview{width:100%;max-width:400px;min-height:280px;border-radius:12px;padding:28px;display:flex;flex-direction:column;justify-content:center;gap:12px;box-shadow:0 10px 28px rgba(16,24,40,.14);transition:background-color .15s ease,color .15s ease}
+.banner-preview .banner-hl{font-size:28px;font-weight:800;line-height:1.15}
+.banner-preview .banner-sub{font-size:14px;opacity:.92}
+.banner-layout-centered{align-items:center;text-align:center}
+.banner-layout-split{align-items:flex-start;text-align:left;border-left:10px solid rgba(255,255,255,.35)}
+.banner-layout-bold{align-items:flex-start;text-align:left;outline:3px solid rgba(255,255,255,.45);outline-offset:-12px}
+.banner-layout-minimal{align-items:flex-start;text-align:left;border:1px solid rgba(16,24,40,.15)}
+
+/* ---------- Analytics & Heatmap (Features 15 & 22) ---------- */
+.sentiment-bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:#f2f4f7;margin-top:6px}
+.heatmap-grid{display:grid;grid-template-columns:46px repeat(24,minmax(26px,1fr));gap:4px;align-items:center;min-width:740px}
+.hm-head{font-size:10px;color:var(--muted);text-align:center;font-weight:600}
+.hm-day{font-size:12px;font-weight:700;color:var(--text)}
+.hm-cell{height:30px;border-radius:6px;display:grid;place-items:center;font-size:10px;font-weight:700;color:#1f2433}
+.hm-legend{display:inline-block;width:14px;height:14px;border-radius:4px}
+.hm-0{background:#f2f4f7;color:transparent}
+.hm-1{background:#e0e7ff;color:#3730a3}
+.hm-2{background:#a5b4fc;color:#1e1b4b}
+.hm-3{background:#6366f1;color:#fff}
+.hm-4{background:#312e81;color:#fff}
+
+/* ---------- Marketplace chat & tickets (Features 14 & 16) ---------- */
+.chat-box{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow-y:auto;padding:4px 0}
+.chat-msg{background:#f5f6fb;border:1px solid var(--line);border-radius:12px;padding:10px 14px;max-width:88%}
+.chat-msg.mine{background:var(--brand-soft);border-color:#c7d2fe;margin-left:auto}
 
 /* ---------- Responsive ---------- */
 @media (max-width:1000px){

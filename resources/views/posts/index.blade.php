@@ -1,10 +1,10 @@
 @extends('layouts.app')
-@section('title', 'Content manager')
+@section('title', __('ui.pages.posts_title'))
 
 @section('content')
 <div class="page-head">
     <div>
-        <h1>Content manager</h1>
+        <h1>{{ __('ui.pages.posts_title') }}</h1>
         <p class="sub">Plan your Facebook and Instagram posts, write captions with AI and get a reminder before it is time to post.</p>
     </div>
     <a class="btn" href="{{ route('posts.create') }}"><x-icon name="plus"/> New post</a>
