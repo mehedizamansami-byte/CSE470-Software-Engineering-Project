@@ -20,7 +20,18 @@ use Tests\TestCase;
 class LocalizationAndRegressionTest extends TestCase
 {
     use RefreshDatabase;
+    public function test_unsupported_locale_does_not_change_saved_bangla_preference(): void
+    {
+        $seller = User::factory()->create(['locale' => 'bn']);
 
+        $this->actingAs($seller)
+            ->from('/dashboard')
+            ->post('/locale', ['locale' => 'fr'])
+            ->assertRedirect('/dashboard')
+            ->assertSessionHasErrors('locale');
+
+        $this->assertSame('bn', $seller->fresh()->locale);
+    }
     public function test_english_and_bangla_toggle_persists_to_user_profile_and_renders_bangla_labels(): void
     {
         $seller = User::factory()->create();
