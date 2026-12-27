@@ -102,4 +102,29 @@ class SupportAndFaqTest extends TestCase
         $this->actingAs($admin)->delete("/admin/faqs/{$faq->id}")->assertRedirect(route('admin.faqs'));
         $this->assertSame(1, Faq::count());
     }
+    public function test_faq_search_filters_by_category_and_excludes_drafts(): void
+    {
+        $seller = User::factory()->create();
+
+        foreach ([
+            ['Payment help', 'Billing & Payments', true],
+            ['Other booking help', 'General', true],
+            ['Draft payment help', 'Billing & Payments', false],
+        ] as [$question, $category, $published]) {
+            Faq::create([
+                'question' => $question,
+                'answer' => 'Contact us for help with a receipt.',
+                'category' => $category,
+                'sort_order' => 0,
+                'is_published' => $published,
+            ]);
+        }
+
+        $this->actingAs($seller)
+            ->get('/support?q=receipt&category=Billing%20%26%20Payments')
+            ->assertOk()
+            ->assertSee('Payment help')
+            ->assertDontSee('Other booking help')
+            ->assertDontSee('Draft payment help');
+    }
 }
